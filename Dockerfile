@@ -1,8 +1,5 @@
-FROM python:3.8-alpine
+FROM python:3.7-slim
 WORKDIR /assisted-living-flask-server
 ADD . /assisted-living-flask-server
-RUN apk update
-RUN apk add make automake gcc g++ subversion python3-dev
-RUN apk add --update --no-cache py3-numpy
 RUN pip install -r requirements.txt
-ENTRYPOINT ["./gunicorn.sh"]
+CMD ["gunicorn", "app:app", "-w", "2", "--threads", "2", "-b", "0.0.0.0:5000"]

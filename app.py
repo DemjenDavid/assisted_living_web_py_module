@@ -47,6 +47,3 @@ def check_for_anomalies():
                                                  order_dimension_anomalous_days + time_dimension_anomalous_days)
 
     return jsonify(anomalous_days_payload)
-
-# if __name__ == '__main__':
-#     app.run(threaded=True, port=5000)
