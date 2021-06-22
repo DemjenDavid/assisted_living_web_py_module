@@ -174,7 +174,7 @@ def classify_using_ordering_dimension(baseline_entropy_local, delta_local,
         if abs(day_entropy - baseline_entropy_local) <= delta_local:
             appropriate_days.append(activities_per_day_local[i])
         else:
-            anomalous_days.append(activities_per_day_local[i])
+            anomalous_days.append(i)
 
     return appropriate_days, anomalous_days
 
@@ -189,10 +189,10 @@ def classify_using_time_dimension(activity_labels_length, time_based_anomaly_det
         datetime.timedelta(minutes=int(average_duration[activity_label_index_dict[baseline_activity]]))
     ) for baseline_activity in baseline_day]
 
-    for appropriate_day in days_respecting_baseline:
+    for index, appropriate_day in enumerate(days_respecting_baseline):
         duration_similarity = compare_days_duration(baseline_day_duration_tuples, appropriate_day)
 
         if duration_similarity < DURATION_CONFIDENCE:
-            anomalous_days.append(appropriate_day)
+            anomalous_days.append(index)
 
     return anomalous_days

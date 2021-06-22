@@ -10,8 +10,9 @@ app = Flask(__name__)
 
 @app.route('/check-anomaly', methods=['POST'])
 def check_for_anomalies():
-    routine_labels, routine_activities_per_day = parse_input_data(request.json['routine-data'])
-    anomaly_check_labels, anomaly_check_activities_per_day = parse_input_data(request.json['anomaly-check-data'])
+    routine_labels, routine_activities_per_day, _ = parse_input_data(request.json['routine-data'])
+    anomaly_check_labels, anomaly_check_activities_per_day, anomaly_check_activities_per_day_with_timestamp = \
+        parse_input_data(request.json['anomaly-check-data'])
     activity_labels = list(set(routine_labels) | set(anomaly_check_labels))
     activity_label_index_dict = {k: v for v, k in enumerate(activity_labels)}
     markov_model, activity_count = compute_markov_model(len(activity_labels),
@@ -42,10 +43,11 @@ def check_for_anomalies():
         time_dimension_anomalous_days = \
             classify_using_time_dimension(len(activity_labels), time_based_anomaly_detection_days,
                                           activity_label_index_dict, baseline_day, days_respecting_baseline)
-    anomalous_days = prepare_output_data(order_dimension_anomalous_days + time_dimension_anomalous_days)
+    anomalous_days_payload = prepare_output_data(anomaly_check_activities_per_day_with_timestamp,
+                                                 order_dimension_anomalous_days + time_dimension_anomalous_days)
 
-    return jsonify({'anomalous-days': anomalous_days})
+    return jsonify(anomalous_days_payload)
 
 
 if __name__ == '__main__':
-    app.run()
+    app.run(host='0.0.0.0')
