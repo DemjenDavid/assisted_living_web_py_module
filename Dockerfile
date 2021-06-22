@@ -5,4 +5,4 @@ RUN apk update
 RUN apk add make automake gcc g++ subversion python3-dev
 RUN apk add --update --no-cache py3-numpy
 RUN pip install -r requirements.txt
-CMD ["python","app.py"]
+ENTRYPOINT ["./gunicorn.sh"]
