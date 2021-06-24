@@ -1,5 +1,6 @@
 import datetime
 import math
+from itertools import groupby
 
 import numpy as np
 
@@ -133,25 +134,29 @@ def compute_average_duration(nr_activities_distinct, activities_per_day_local, a
                 (activities_per_day_local[i][j][1].total_seconds() / SECONDS_PER_MINUTE)
 
     avg_duration_local = [
-        math.floor(avg_duration_local[i] / activity_count_local[i]) for i in range(nr_activities_distinct)
+        math.floor(avg_duration_local[i] / len(activities_per_day_local)) for i in range(nr_activities_distinct)
         if activity_count_local[i] != 0
     ]
 
     return np.array(avg_duration_local)
 
 
-def compare_days_duration(day1_local, day2_local):
+def compare_days_duration(day1_local, day2_local, activity_label_index_dict_local):
     i, j, similarity, sum_day1_squared, sum_day2_squared = 0, 0, 0, 0, 0
+
+    baseline_sorted_durations = []
+    for activity_duration_tuple in day2_local:
+        baseline_sorted_durations.append(day1_local[activity_label_index_dict_local[activity_duration_tuple[0]]])
 
     while True:
         if i == len(day1_local) or j == len(day2_local):
             break
 
-        a1 = day1_local[i]
+        a1 = baseline_sorted_durations[i]
         a2 = day2_local[i]
 
-        similarity += (a1[1].total_seconds() / SECONDS_PER_MINUTE) * (a2[1].total_seconds() / SECONDS_PER_MINUTE)
-        sum_day1_squared += (a1[1].total_seconds() / SECONDS_PER_MINUTE) ** 2
+        similarity += (a1 / SECONDS_PER_MINUTE) * (a2[1].total_seconds() / SECONDS_PER_MINUTE)
+        sum_day1_squared += (a1 / SECONDS_PER_MINUTE) ** 2
         sum_day2_squared += (a2[1].total_seconds() / SECONDS_PER_MINUTE) ** 2
 
         i += 1
@@ -165,7 +170,7 @@ def compare_days_duration(day1_local, day2_local):
 def classify_using_ordering_dimension(baseline_entropy_local, delta_local,
                                       activities_per_day_local, markov_model_local,
                                       activity_count_local, activity_label_index_dict_local):
-    appropriate_days, anomalous_days = [], []
+    appropriate_days, appropriate_days_indices, anomalous_days = [], [], []
 
     for i in range(len(activities_per_day_local)):
         day_entropy = compute_entropy(markov_model_local, activity_count_local, activities_per_day_local[i],
@@ -173,24 +178,28 @@ def classify_using_ordering_dimension(baseline_entropy_local, delta_local,
 
         if abs(day_entropy - baseline_entropy_local) <= delta_local:
             appropriate_days.append(activities_per_day_local[i])
+            appropriate_days_indices.append(i)
         else:
             anomalous_days.append(i)
 
-    return appropriate_days, anomalous_days
+    return appropriate_days, appropriate_days_indices, anomalous_days
 
 
 def classify_using_time_dimension(activity_labels_length, time_based_anomaly_detection_days,
-                                  activity_label_index_dict, baseline_day, days_respecting_baseline):
+                                  activity_label_index_dict, days_respecting_baseline):
     anomalous_days = []
     average_duration = compute_average_duration(activity_labels_length, time_based_anomaly_detection_days,
                                                 activity_label_index_dict)
-    baseline_day_duration_tuples = [(
-        baseline_activity,
-        datetime.timedelta(minutes=int(average_duration[activity_label_index_dict[baseline_activity]]))
-    ) for baseline_activity in baseline_day]
 
     for index, appropriate_day in enumerate(days_respecting_baseline):
-        duration_similarity = compare_days_duration(baseline_day_duration_tuples, appropriate_day)
+        sorted_by_activity = sorted(appropriate_day, key=lambda x: x[0])
+        activity_duration_tuples = [
+            (key, sum([j for i, j in group], datetime.timedelta(seconds=0))) for key, group
+            in groupby(sorted_by_activity, key=lambda x: x[0])
+        ]
+
+        duration_similarity = compare_days_duration(average_duration, activity_duration_tuples,
+                                                    activity_label_index_dict)
 
         if duration_similarity < DURATION_CONFIDENCE:
             anomalous_days.append(index)

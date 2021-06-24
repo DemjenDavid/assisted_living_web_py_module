@@ -34,19 +34,20 @@ def check_for_anomalies():
     baseline_entropy, delta = calculate_confidence_interval(baseline_day_duration_tuples, routine_activities_per_day,
                                                             markov_model,
                                                             activity_count, activity_label_index_dict)
-    time_based_anomaly_detection_days, _ = \
+    time_based_anomaly_detection_days, _, _ = \
         classify_using_ordering_dimension(baseline_entropy, delta, routine_activities_per_day,
                                           markov_model, activity_count, activity_label_index_dict)
-    days_respecting_baseline, order_dimension_anomalous_days = \
+    days_respecting_baseline, days_respecting_baseline_indices, order_dimension_anomalous_days = \
         classify_using_ordering_dimension(baseline_entropy, delta, anomaly_check_activities_per_day,
                                           markov_model, activity_count, activity_label_index_dict)
     time_dimension_anomalous_days = []
     if len(time_based_anomaly_detection_days) != 0 and len(days_respecting_baseline) != 0:
         time_dimension_anomalous_days = \
             classify_using_time_dimension(len(activity_labels), time_based_anomaly_detection_days,
-                                          activity_label_index_dict, baseline_day, days_respecting_baseline)
-    anomalous_days_payload = prepare_output_data(anomaly_check_activities_per_day_with_timestamp,
-                                                 order_dimension_anomalous_days + time_dimension_anomalous_days)
+                                          activity_label_index_dict, days_respecting_baseline)
+    anomalous_days_payload = \
+        prepare_output_data(anomaly_check_activities_per_day_with_timestamp, order_dimension_anomalous_days + list(
+            map(lambda x: days_respecting_baseline_indices[x], time_dimension_anomalous_days)))
 
     return jsonify(anomalous_days_payload)
 
