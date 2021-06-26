@@ -46,8 +46,9 @@ def check_for_anomalies():
             classify_using_time_dimension(len(activity_labels), time_based_anomaly_detection_days,
                                           activity_label_index_dict, days_respecting_baseline)
     anomalous_days_payload = \
-        prepare_output_data(anomaly_check_activities_per_day_with_timestamp, order_dimension_anomalous_days + list(
-            map(lambda x: days_respecting_baseline_indices[x], time_dimension_anomalous_days)))
+        prepare_output_data(anomaly_check_activities_per_day_with_timestamp,
+                            sorted(order_dimension_anomalous_days + list(
+                                map(lambda x: days_respecting_baseline_indices[x], time_dimension_anomalous_days))))
 
     return jsonify(anomalous_days_payload)
 
