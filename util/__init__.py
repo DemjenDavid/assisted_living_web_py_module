@@ -37,18 +37,40 @@ def parse_input_data(activity_list):
     return activity_labels_local, activities_per_day_local, activities_per_day_with_timestamps
 
 
-def prepare_output_data(anomaly_check_activities_per_day_with_timestamp_local, anomalous_days_indices):
-    # return [{
-    #     'activities': [activity_name for (activity_name, _) in anomalous_day]
-    # } for anomalous_day in anomalous_days_datetime_tuples]
+def prepare_output_days(anomaly_check_activities_per_day_with_timestamp_local,
+                        order_anomalous_days_indices,
+                        time_anomalous_days_indices):
     payload = []
+    anomalous_days_indices = order_anomalous_days_indices + time_anomalous_days_indices
 
-    for day_index in anomalous_days_indices:
-        for activity_timestamp_tuple in anomaly_check_activities_per_day_with_timestamp_local[day_index]:
+    for index, day in enumerate(anomaly_check_activities_per_day_with_timestamp_local):
+        for activity_timestamp_tuple in day:
             payload.append({
                 'name': activity_timestamp_tuple[0],
                 'startTime': activity_timestamp_tuple[1],
-                'endTime': activity_timestamp_tuple[2]
+                'endTime': activity_timestamp_tuple[2],
+                'anomaly': True if index in anomalous_days_indices else False,
+                'order-anomaly': True if index in order_anomalous_days_indices else False
             })
+
+    return payload
+
+
+def prepare_output_baseline(baseline_day):
+    payload = []
+    initial_time = datetime.datetime(1900, 1, 1, 8, 0, 0)
+
+    for activity_duration_tuple in baseline_day:
+        start_time = initial_time
+        end_time = initial_time + activity_duration_tuple[1]
+        initial_time = initial_time + activity_duration_tuple[1]
+
+        payload.append({
+            'name': activity_duration_tuple[0],
+            'startTime': f"{start_time:%Y-%m-%dT%H:%M}",
+            'endTime': f"{end_time:%Y-%m-%dT%H:%M}",
+            'anomaly': False,
+            'order-anomaly': False
+        })
 
     return payload

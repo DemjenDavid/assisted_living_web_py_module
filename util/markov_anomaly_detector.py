@@ -205,3 +205,18 @@ def classify_using_time_dimension(activity_labels_length, time_based_anomaly_det
             anomalous_days.append(index)
 
     return anomalous_days
+
+
+def augment_baseline_with_duration(baseline_day, activity_label_index_dict,
+                                   nr_activities_distinct, activities_per_day_local):
+    baseline_day_duration_tuples = []
+    average_duration = \
+        compute_average_duration(nr_activities_distinct, activities_per_day_local, activity_label_index_dict)
+
+    for i in range(len(baseline_day)):
+        baseline_day_duration_tuples.append((
+            baseline_day[i],
+            datetime.timedelta(minutes=int(average_duration[activity_label_index_dict[baseline_day[i]]]))
+        ))
+
+    return baseline_day_duration_tuples

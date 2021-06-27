@@ -3,7 +3,7 @@ import os
 from flask import Flask, jsonify
 from flask import request
 
-from util import parse_input_data, prepare_output_data
+from util import parse_input_data, prepare_output_days, prepare_output_baseline
 from util.markov_anomaly_detector import *
 from util.markov_constants import *
 
@@ -46,11 +46,14 @@ def check_for_anomalies():
             classify_using_time_dimension(len(activity_labels), time_based_anomaly_detection_days,
                                           activity_label_index_dict, days_respecting_baseline)
     anomalous_days_payload = \
-        prepare_output_data(anomaly_check_activities_per_day_with_timestamp,
-                            sorted(order_dimension_anomalous_days + list(
-                                map(lambda x: days_respecting_baseline_indices[x], time_dimension_anomalous_days))))
+        prepare_output_days(anomaly_check_activities_per_day_with_timestamp,
+                            order_dimension_anomalous_days,
+                            list(map(lambda x: days_respecting_baseline_indices[x], time_dimension_anomalous_days)))
+    baseline_payload = prepare_output_baseline(
+        augment_baseline_with_duration(baseline_day, activity_label_index_dict,
+                                       len(activity_labels), time_based_anomaly_detection_days))
 
-    return jsonify(anomalous_days_payload)
+    return jsonify(anomalous_days_payload + baseline_payload)
 
 
 if __name__ == "__main__":
