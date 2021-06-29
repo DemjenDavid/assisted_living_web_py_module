@@ -1,5 +1,7 @@
 import datetime
 
+from dateutil.parser import *
+
 
 def parse_input_data(activity_list):
     activity_labels_local = []
@@ -13,8 +15,8 @@ def parse_input_data(activity_list):
         if row['name'] not in activity_labels_local:
             activity_labels_local.append(row['name'])
 
-        dateS = datetime.datetime.strptime(row['startTime'], '%Y-%m-%dT%H:%M')  # first timestamp
-        dateE = datetime.datetime.strptime(row['endTime'], '%Y-%m-%dT%H:%M')  # second timestamp
+        dateS = parse(row['startTime'])  # first timestamp
+        dateE = parse(row['endTime'])  # second timestamp
         activity_label_duration_tuple = (row['name'], dateE - dateS)
         activity_label_duration_tuple_with_timestamp = (row['name'], row['startTime'], row['endTime'])
 
@@ -58,11 +60,14 @@ def prepare_output_days(anomaly_check_activities_per_day_with_timestamp_local,
 
 def prepare_output_baseline(baseline_day):
     payload = []
-    initial_time = datetime.datetime(1900, 1, 1, 8, 0, 0)
+    initial_time = datetime.datetime(1900, 1, 1, 7, 0, 0)
+    final_time = datetime.datetime(1900, 1, 1, 23, 59, 59)
 
     for activity_duration_tuple in baseline_day:
         start_time = initial_time
-        end_time = initial_time + activity_duration_tuple[1]
+        end_time = initial_time + activity_duration_tuple[1] \
+            if initial_time + activity_duration_tuple[1] < final_time \
+            else final_time
         initial_time = initial_time + activity_duration_tuple[1]
 
         payload.append({
