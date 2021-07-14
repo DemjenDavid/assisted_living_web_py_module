@@ -78,11 +78,11 @@ def test_baseline_detection():
 
     app2.set_global_metrics(activity_labels, routine_activities_per_day, activity_label_index_dict, markov_model, activity_count, start_likelihood, end_likelihood)
     f1 = app2.calculate_single_fitness(baseline_day)
-    simpleGA, _ = app2.first_approach_p(40,int(len_median*len(activity_labels)/1.5))
+    simpleGA, _ = app2.first_approach_p(40, 60)
     f2 = simpleGA[0][1]
-    dynamicOP, _ = app2.dynamic_application_of_operators_p(30, int(len_median*len(activity_labels)/1.5))
+    dynamicOP, _ = app2.dynamic_application_of_operators_p(30, 50)
     f3 = dynamicOP[0][1]
-    clusteringGA, _ = app2.elitism_with_clustering_p(30, int(len_median*len(activity_labels)/1.5))
+    clusteringGA, _ = app2.elitism_with_clustering_p(30, 50)
     f4 = clusteringGA[0][1]
 
     baseline_day = [(act, datetime.timedelta(minutes=int(15*60/len(baseline_day)))) for act in baseline_day]
