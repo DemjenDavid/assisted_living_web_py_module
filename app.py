@@ -35,12 +35,14 @@ def check_for_anomalies():
     baseline_entropy, delta = calculate_confidence_interval(baseline_day_duration_tuples, routine_activities_per_day,
                                                             markov_model,
                                                             activity_count, activity_label_index_dict)
-    time_based_anomaly_detection_days, _, _ = \
+    time_based_anomaly_detection_days, _, _, _, _ = \
         classify_using_ordering_dimension(baseline_entropy, delta, routine_activities_per_day,
                                           markov_model, activity_count, activity_label_index_dict)
-    days_respecting_baseline, days_respecting_baseline_indices, order_dimension_anomalous_days = \
+    days_respecting_baseline, days_respecting_baseline_indices, order_dimension_anomalous_days, confidence_interval, entropies = \
         classify_using_ordering_dimension(baseline_entropy, delta, anomaly_check_activities_per_day,
                                           markov_model, activity_count, activity_label_index_dict)
+    print("Confidence interval: " + str(confidence_interval))
+    [print(f"Entropy: {entropy} | Day: {day}", entropy, day) for entropy, day in entropies]
     time_dimension_anomalous_days = []
     if len(time_based_anomaly_detection_days) != 0 and len(days_respecting_baseline) != 0:
         time_dimension_anomalous_days = \

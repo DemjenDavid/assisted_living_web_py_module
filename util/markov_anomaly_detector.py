@@ -171,10 +171,12 @@ def classify_using_ordering_dimension(baseline_entropy_local, delta_local,
                                       activities_per_day_local, markov_model_local,
                                       activity_count_local, activity_label_index_dict_local):
     appropriate_days, appropriate_days_indices, anomalous_days = [], [], []
+    entropies = []
 
     for i in range(len(activities_per_day_local)):
         day_entropy = compute_entropy(markov_model_local, activity_count_local, activities_per_day_local[i],
                                       activity_label_index_dict_local)
+        entropies.append((day_entropy, activities_per_day_local[i][0][1]))
 
         if abs(day_entropy - baseline_entropy_local) <= delta_local:
             appropriate_days.append(activities_per_day_local[i])
@@ -182,7 +184,8 @@ def classify_using_ordering_dimension(baseline_entropy_local, delta_local,
         else:
             anomalous_days.append(i)
 
-    return appropriate_days, appropriate_days_indices, anomalous_days
+    return appropriate_days, appropriate_days_indices, anomalous_days, \
+           (baseline_entropy_local - delta_local, baseline_entropy_local + delta_local), entropies
 
 
 def classify_using_time_dimension(activity_labels_length, time_based_anomaly_detection_days,
@@ -190,6 +193,8 @@ def classify_using_time_dimension(activity_labels_length, time_based_anomaly_det
     anomalous_days = []
     average_duration = compute_average_duration(activity_labels_length, time_based_anomaly_detection_days,
                                                 activity_label_index_dict)
+
+    print(f"DURATION_CONFIDENCE: {DURATION_CONFIDENCE}")
 
     for index, appropriate_day in enumerate(days_respecting_baseline):
         sorted_by_activity = sorted(appropriate_day, key=lambda x: x[0])
@@ -200,6 +205,7 @@ def classify_using_time_dimension(activity_labels_length, time_based_anomaly_det
 
         duration_similarity = compare_days_duration(average_duration, activity_duration_tuples,
                                                     activity_label_index_dict)
+        print(f"Duration similarity: {duration_similarity} | Day: {str(appropriate_day[0][1])}")
 
         if duration_similarity < DURATION_CONFIDENCE:
             anomalous_days.append(index)
