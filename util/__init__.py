@@ -60,7 +60,7 @@ def prepare_output_days(anomaly_check_activities_per_day_with_timestamp_local,
 
 def prepare_output_baseline(baseline_day):
     payload = []
-    initial_time = datetime.datetime(1900, 1, 1, 7, 0, 0)
+    initial_time = datetime.datetime(1900, 1, 1, 0, 0, 0)
     final_time = datetime.datetime(1900, 1, 1, 23, 59, 59)
 
     for activity_duration_tuple in baseline_day:
@@ -69,6 +69,8 @@ def prepare_output_baseline(baseline_day):
             if initial_time + activity_duration_tuple[1] < final_time \
             else final_time
         initial_time = initial_time + activity_duration_tuple[1]
+
+        print(f'{activity_duration_tuple[0]}: {start_time:%H:%M} - {end_time:%H:%M}')
 
         payload.append({
             'name': activity_duration_tuple[0],
