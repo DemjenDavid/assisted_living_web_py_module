@@ -133,10 +133,9 @@ def compute_average_duration(nr_activities_distinct, activities_per_day_local, a
             avg_duration_local[activity_label_index_dict_local[activities_per_day_local[i][j][0]]] += \
                 (activities_per_day_local[i][j][1].total_seconds() / SECONDS_PER_MINUTE)
 
-    avg_duration_local = [
-        math.floor(avg_duration_local[i] / len(activities_per_day_local)) for i in range(nr_activities_distinct)
-        if activity_count_local[i] != 0
-    ]
+    for i in range(nr_activities_distinct):
+        if activity_count_local[i] != 0:
+            avg_duration_local[i] = math.floor(avg_duration_local[i] / len(activities_per_day_local))
 
     return np.array(avg_duration_local)
 
